@@ -1,0 +1,20 @@
+{
+  "clipes_dir": "/root/projeto-video-clube/clipes",
+  "output_dir": "/root/projeto-video-clube",
+  "nome_arquivo_saida": "video_final_clube_programadores.mp4",
+  "titulo_video": "Clube dos Programadores",
+  "subtitulo_video": "Tecnologia que desenvolve o seu município.",
+  "texto_narracao": "O futuro de uma cidade e das empresas locais começa quando a tecnologia trabalha a favor de quem produz. \nNo Clube dos Programadores, nós conectamos inovação, sistemas sob medida e formação de talentos locais para desenvolver o seu município.\nNossos engenheiros Elson Tessarolo e Wanderlei Silva possuem larga experiência de mercado fundamentados na educação fundamental, básica e técnica e estão à disposição para prestar todos as informações sobre este importante projeto. Aponte a câmera pdo celular paro o QRCode disponibilizado e acesse nosso site \"https://www.clubedosprogramadores.com.br\". \n\nNosso projeto de cursos é voltado e pensado em níveis desde o infantil com aulas que estimulam o desenvolvimento cognitivo e a cultura digital desde cedo, com material didático especialmente pensado para estimular o raciocínio lógicocomo programação em blocos para crianças com scratch júnior, passando pelo nível fundamental com lógica de programação desenvolvimento de códigos para adolescentes e, também para o nível médio e técnico, ensinando os diversos paradigmas de programação tais como o imperativo, declativo, funcional e programação orientada a objetos, além de unir conhecimentos de programação moderna auxiliada por Inteligência Artificial, automação comercial e industrial; preparando assim jovens e adultos para o mercado de trabalho.\n\nFomentamos a troca de conhecimento e o incentivo de locais apropriados cedidos por parceiros para discutir soluções colaborativas usando o consagrado formato \"Café com T I\" onde necessidades e demandas são apresentadas contruindo soluções que contribuem com o desenvolvimento humano e tecnológico do município.\n\nLevamos soluções práticas para todos os setores da economia;\nNo Setor de Serviços e no Comércio, com automação, controle de portarias, gestão de condomínios e academias; na Indústria quatro ponto zero, com monitoramento e eficiência do chão de fábrica; e no Campo, com sensores e tecnologia AgroTech.\n\nE para o Setor Público, criamos projetos customizados para Prefeituras, \nintegrando secretarias com o \"Município em Rede\", implantação e customização do software público \"e-Cidade\", \"Gestão Escolar\" e o modelo cooperativo de \"SISPUB - Sistema Público do Município\".\n\nConstrua um processo, não apenas um produto.\nFale com Elson Tessarolo e Wanderlei Silva pelo WhatsApp vinte e sete, nove, nove nove meia cinco, quinze treze,\nou aponte a câmera para o QR Code e acesse clubedosprogramadores.com.br.",
+  "voz_selecionada": "pt-BR-AntonioNeural",
+  "velocidade_voz": "+4%",
+  "volume_voz": "+0%",
+  "qr_link": "https://www.clubedosprogramadores.com.br",
+  "contato_representantes": "Elson Tessarolo & Wanderlei Silva",
+  "contato_whatsapp": "(27) 9 9965-1513",
+  "contato_email": "contato@clubedosprogramadores.com.br",
+  "contato_site": "www.clubedosprogramadores.com.br",
+  "incluir_tela_final": false,
+  "resolucao_modo": "📱 9:16 Vertical (1080x1920) - Reels, TikTok, Shorts, Stories",
+  "musica_fundo_path": "",
+  "volume_musica": 12
+}
