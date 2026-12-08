@@ -1,6 +1,6 @@
 # 🎬 ClipFlow Studio
 
-[![Versão](https://img.shields.io/badge/versão-1.2.2-blue.svg)](version.py)
+[![Versão](https://img.shields.io/badge/versão-1.3.0-blue.svg)](version.py)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Licença](https://img.shields.io/badge/licença-Proprietária%20%2F%20Open--Source-green.svg)](LICENSE)
 [![Interface](https://img.shields.io/badge/GUI-TCL%2FTK%20%28Tkinter%29-orange.svg)](app.py)
@@ -288,6 +288,29 @@ python3 gerar_video.py --cli --formato 16:9
 python3 gerar_video.py --help
 ```
 
+### 3. Executável Autônomo / Standalone (Sem Necessidade de Python)
+O ClipFlow Studio pode ser executado diretamente como binário ELF Linux independente, sem depender de interpretador Python ou ambiente virtual configurado:
+
+```bash
+# Baixe a release no GitHub e descompacte:
+tar -xzvf clipflow-studio-v1.3.0-linux-x86_64.tar.gz
+
+# Dê permissão de execução:
+chmod +x clipflow-studio
+
+# Execute a Interface Gráfica:
+./clipflow-studio
+
+# Ou execute via linha de comando (CLI):
+./clipflow-studio --cli --formato 9:16
+```
+
+#### Para compilar o executável a partir do código-fonte:
+```bash
+pip install pyinstaller
+pyinstaller --name clipflow-studio --onefile --clean --collect-all edge_tts --collect-data certifi gerar_video.py
+```
+
 ---
 
 ## 11. Boas Práticas & Clean Code
@@ -303,7 +326,7 @@ python3 gerar_video.py --help
 
 - **Engenheiro e Arquiteto de Software:** Wanderlei Silva do Carmo
 - **E-mail de Contato:** [contato@tecnologiaws.com.br](mailto:contato@tecnologiaws.com.br)
-- **Versão:** `1.2.2`
+- **Versão:** `1.3.0`
 - **Repositório Oficial:** [github.com/w3aewander/clipflow-studio](https://github.com/w3aewander/clipflow-studio)
 
 ---

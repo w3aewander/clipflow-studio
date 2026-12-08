@@ -46,5 +46,9 @@ env/
 *.db
 *.sqlite
 *.sqlite3
+*.spec
+*.tar.gz
+*:Zone.Identifier
+teste*/
 .DS_Store
 Thumbs.db

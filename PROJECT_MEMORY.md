@@ -6,15 +6,19 @@ Este documento registra as decisões de arquitetura, padrões adotados, modelo d
 
 ## 📌 Identidade do Software & Metadados
 - **Nome Oficial:** ClipFlow Studio
-- **Versão Atual:** `1.2.2` (definida em `version.py`)
+- **Versão Atual:** `1.3.0` (definida em `version.py`)
 - **Autor e Arquiteto:** Wanderlei Silva do Carmo (`contato@tecnologiaws.com.br`), *Eng. Arq. Software*
 - **Repositório GitHub:** `https://github.com/w3aewander/clipflow-studio`
+- **Release Milestone:** `v1.3.0` (Versão congelada com binário standalone compilado)
 - **Licença:** Proprietário / Comunidade Open-Source
 
 ---
 
 ## 🏛️ Clean Architecture & Padrões Adotados
-1. **Layout Responsivo Dividido em 2 Colunas (Aba Clipes):**
+1. **Compilação Standalone & Distribuição Autônoma (v1.3.0):**
+   - Binário ELF 64-bit autossuficiente compilado com PyInstaller (`dist/clipflow-studio`), empacotando interpretador Python 3, Tkinter, bibliotecas Pillow, QRCode, Edge-TTS e certificados SSL.
+   - Distribuição compactada `clipflow-studio-v1.3.0-linux-x86_64.tar.gz` anexada aos releases do GitHub para execução sem necessidade de ambiente virtual ou gerenciador de pacotes local.
+2. **Layout Responsivo Dividido em 2 Colunas (Aba Clipes):**
    - Resolução de visualização para telas HD (1366x768) e Full HD maximizadas.
    - Coluna esquerda dedicada à visualização em alta resolução da fila de clipes (`ttk.Treeview` com numeração, nome e tamanho).
    - Coluna direita em grid compacto para configurações e acionamento rápido de execução.
