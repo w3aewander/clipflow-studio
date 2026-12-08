@@ -266,7 +266,7 @@ class TTSManager:
     ) -> Path:
         if not texto_amostra or not texto_amostra.strip():
             texto_amostra = (
-                "Olá! Esta é uma demonstração da voz gratuita selecionada para o Clube dos Programadores."
+                "Olá! Esta é uma demonstração da voz neural de alta fidelidade selecionada para a narração do seu vídeo."
             )
         else:
             # Pega as primeiras palavras ou frases para prévia rápida

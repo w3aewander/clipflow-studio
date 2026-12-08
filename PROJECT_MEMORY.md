@@ -1,0 +1,74 @@
+# 🧠 ClipFlow Studio - Memória do Projeto & Diretrizes
+
+Este documento registra as decisões de arquitetura, padrões adotados, modelo de dados e especificações técnicas do projeto para referência contínua.
+
+---
+
+## 📌 Identidade do Software & Metadados
+- **Nome Oficial:** ClipFlow Studio
+- **Versão Atual:** `1.2.0` (definida em `version.py`)
+- **Autor e Arquiteto:** Wanderlei Silva do Carmo (`contato@tecnologiaws.com.br`), *Eng. Arq. Software*
+- **Repositório GitHub:** `https://github.com/w3aewander/clipflow-studio`
+- **Licença:** Proprietário / Comunidade Open-Source
+
+---
+
+## 🏛️ Clean Architecture & Padrões Adotados
+1. **Desacoplamento e Nada Chumbado (Zero Hardcoding):**
+   - Roteiros, textos institucionais, links, telefones ou nomes específicos de empresas **não** ficam hardcoded no código.
+   - O sistema é completamente aberto e versátil para atender criadores de conteúdo, empresas, instituições públicas, canais do YouTube e agências.
+2. **Persistência Relacional via SQLite3 (`clipflow.db`):**
+   - Conexões seguras com `threading.RLock()` e context managers.
+   - Suporte completo a múltiplos projetos/templates (criar, duplicar, renomear, excluir e alternar).
+   - Sincronização e auto-salvamento em tempo real a cada interação do usuário.
+3. **Multi-threading Seguro na Interface TCL/TK:**
+   - Todo processamento pesado (FFmpeg, síntese de áudio Edge-TTS, downloads e verificações) é executado em threads dedicadas em background.
+   - Comunicação com a interface gráfica é feita exclusivamente via `queue.Queue` thread-safe.
+
+---
+
+## 🗄️ Esquema do Banco de Dados SQLite3 (`database.py`)
+
+### Tabela `projetos`
+| Coluna | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `id` | INTEGER PRIMARY KEY | Identificador único incremental |
+| `nome` | TEXT UNIQUE | Nome do projeto/campanha |
+| `titulo_video` | TEXT | Título exibido no vídeo e tela final |
+| `subtitulo_video` | TEXT | Subtítulo ou chamada de ação |
+| `clipes_dir` | TEXT | Diretório de origem dos clipes brutos |
+| `output_dir` | TEXT | Diretório de destino do vídeo final |
+| `nome_arquivo_saida` | TEXT | Nome do arquivo `.mp4` gerado |
+| `resolucao_modo` | TEXT | `9:16 Vertical`, `16:9 Horizontal` ou `Automático` |
+| `texto_narracao` | TEXT | Roteiro completo para a narração neural |
+| `voz_selecionada` | TEXT | Código da voz neural (ex: `pt-BR-AntonioNeural`) |
+| `velocidade_voz` | TEXT | Taxa de velocidade (ex: `+0%`, `+4%`) |
+| `volume_voz` | TEXT | Ganho de volume da voz (ex: `+0%`) |
+| `incluir_tela_final` | INTEGER | Booleano (1 para incluir, 0 para omitir) |
+| `qr_link` | TEXT | URL apontada no QR Code dinâmico |
+| `contato_representantes` | TEXT | Nome do apresentador ou contatos |
+| `contato_whatsapp` | TEXT | WhatsApp ou telefone |
+| `contato_email` | TEXT | E-mail de contato |
+| `contato_site` | TEXT | Site oficial ou link do portal |
+| `musica_fundo_path` | TEXT | Caminho do arquivo `.mp3` de fundo (opcional) |
+| `volume_musica` | INTEGER | Volume relativo da trilha (0 a 50%) |
+| `created_at` | TEXT | Timestamp ISO 8601 de criação |
+| `updated_at` | TEXT | Timestamp ISO 8601 da última alteração |
+
+### Tabela `config_sistema`
+- Chave-valor para preferências globais da aplicação (ex: `projeto_ativo_id`).
+
+---
+
+## 🎬 Formatos Suportados
+- **📱 9:16 Vertical (1080x1920):** Otimizado para Instagram Reels, TikTok, YouTube Shorts e Stories. Enquadra com bordas ardósia elegantes (`#0f172a`) e tela final adaptada verticalmente para smartphones.
+- **🖥️ 16:9 Horizontal (1920x1080):** Padrão widescreen clássico para YouTube, TVs e computadores.
+- **🔍 Automático:** Detecta a orientação do primeiro clipe e padroniza a linha do tempo.
+
+---
+
+## 🔧 Guia de Comandos
+- **Interface Gráfica:** `python3 app.py` (ou `python3 gerar_video.py`)
+- **CLI Padrão:** `python3 gerar_video.py --cli`
+- **CLI com Projeto Específico:** `python3 gerar_video.py --cli --projeto "Meu Projeto"`
+- **CLI com Forçamento de Formato:** `python3 gerar_video.py --cli --formato 9:16`

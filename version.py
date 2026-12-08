@@ -5,7 +5,7 @@ Centraliza metadados do projeto para exibição na interface, console e empacota
 
 __app_name__ = "ClipFlow Studio"
 __tagline__ = "Estúdio de Unificação de Clipes com Narração Neural IA e Telas Finais"
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __author__ = "Wanderlei Silva do Carmo"
 __author_email__ = "contato@tecnologiaws.com.br"
 __author_role__ = "Eng. Arq. Software"

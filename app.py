@@ -15,7 +15,7 @@ import threading
 import time
 import tkinter as tk
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 from typing import Optional
 
@@ -29,7 +29,7 @@ if _venv_lib.exists():
 
 from PIL import Image, ImageTk
 
-from config_manager import ConfigManager, DEFAULT_ROTEIRO
+from config_manager import ConfigManager, ROTEIRO_EXEMPLO
 from tts_manager import TTSManager, VoiceInfo
 from video_engine import VideoEngine, verificar_ferramentas_ffmpeg, FORMATOS_DISPONIVEIS
 from version import (
@@ -232,7 +232,85 @@ class VideoClubeApp(tk.Tk):
         )
         btn_sobre.pack(side="right")
 
-        # 2. Área Central com Abas (Notebook)
+        # 2. Barra de Gestão de Projetos SQLite
+        proj_bar = tk.Frame(self, bg="#1e293b", padx=14, pady=8)
+        proj_bar.pack(side="top", fill="x")
+
+        lbl_proj = tk.Label(
+            proj_bar,
+            text="📁 Projeto Ativo (SQLite3):",
+            font=("DejaVu Sans", 9, "bold"),
+            fg="#94a3b8",
+            bg="#1e293b",
+        )
+        lbl_proj.pack(side="left", padx=(0, 8))
+
+        self.var_projeto_nome = tk.StringVar()
+        self.cb_projetos = ttk.Combobox(
+            proj_bar,
+            textvariable=self.var_projeto_nome,
+            state="readonly",
+            width=24,
+            font=("DejaVu Sans", 9),
+        )
+        self.cb_projetos.pack(side="left", padx=(0, 10))
+        self.cb_projetos.bind("<<ComboboxSelected>>", self._ao_mudar_projeto_combobox)
+
+        btn_novo_proj = tk.Button(
+            proj_bar,
+            text="➕ Novo",
+            font=("DejaVu Sans", 9, "bold"),
+            fg="#ffffff",
+            bg="#059669",
+            activebackground="#047857",
+            relief="flat",
+            padx=8,
+            pady=2,
+            cursor="hand2",
+            command=self._dialogo_novo_projeto,
+        )
+        btn_novo_proj.pack(side="left", padx=(0, 6))
+
+        btn_dup_proj = tk.Button(
+            proj_bar,
+            text="📋 Duplicar",
+            font=("DejaVu Sans", 9),
+            fg="#f1f5f9",
+            bg="#334155",
+            activebackground="#475569",
+            relief="flat",
+            padx=8,
+            pady=2,
+            cursor="hand2",
+            command=self._dialogo_duplicar_projeto,
+        )
+        btn_dup_proj.pack(side="left", padx=(0, 6))
+
+        btn_del_proj = tk.Button(
+            proj_bar,
+            text="🗑️ Excluir",
+            font=("DejaVu Sans", 9),
+            fg="#f87171",
+            bg="#334155",
+            activebackground="#475569",
+            relief="flat",
+            padx=8,
+            pady=2,
+            cursor="hand2",
+            command=self._acao_excluir_projeto,
+        )
+        btn_del_proj.pack(side="left")
+
+        lbl_db_info = tk.Label(
+            proj_bar,
+            text="💾 Base Relacional SQLite3 (clipflow.db)",
+            font=("DejaVu Sans", 8),
+            fg="#64748b",
+            bg="#1e293b",
+        )
+        lbl_db_info.pack(side="right")
+
+        # 3. Área Central com Abas (Notebook)
         self.notebook = ttk.Notebook(self)
         self.notebook.pack(side="top", fill="both", expand=True, padx=12, pady=(10, 5))
 
@@ -626,7 +704,7 @@ class VideoClubeApp(tk.Tk):
 
         btn_restaurar = ttk.Button(
             text_footer,
-            text="🔄 Restaurar Roteiro Padrão",
+            text="📝 Roteiro de Exemplo",
             command=self._restaurar_texto_padrao,
         )
         btn_restaurar.pack(side="right", padx=(6, 0))
@@ -922,14 +1000,81 @@ class VideoClubeApp(tk.Tk):
         btn_fechar.pack(side="bottom", anchor="e", pady=(10, 0))
 
     # ==================== CARREGAMENTO E SINCRONIZAÇÃO ====================
+    def _atualizar_lista_projetos_combobox(self):
+        projetos = self.config_mgr.listar_projetos()
+        self._mapa_projetos_por_nome = {p["nome"]: p["id"] for p in projetos}
+        nomes = [p["nome"] for p in projetos]
+        self.cb_projetos["values"] = nomes
+        self.var_projeto_nome.set(self.config_mgr.projeto_nome)
+
+    def _ao_mudar_projeto_combobox(self, event=None):
+        nome_escolhido = self.var_projeto_nome.get()
+        proj_id = self._mapa_projetos_por_nome.get(nome_escolhido)
+        if proj_id and proj_id != self.config_mgr.projeto_id:
+            self.config_mgr.selecionar_projeto(proj_id)
+            self._carregar_configuracoes_salvas()
+            self._atualizar_clipes_detectados()
+
+    def _dialogo_novo_projeto(self):
+        nome = simpledialog.askstring("Novo Projeto", "Digite o nome para o novo projeto:", parent=self)
+        if nome and nome.strip():
+            nome_limpo = nome.strip()
+            self.config_mgr.criar_novo_projeto(nome_limpo)
+            self._atualizar_lista_projetos_combobox()
+            self._carregar_configuracoes_salvas()
+            self._atualizar_clipes_detectados()
+            messagebox.showinfo("Projeto Criado", f"Projeto '{nome_limpo}' criado com sucesso no SQLite3!")
+
+    def _dialogo_duplicar_projeto(self):
+        nome_atual = self.config_mgr.projeto_nome
+        novo_nome = simpledialog.askstring(
+            "Duplicar Projeto",
+            f"Nome para a cópia do projeto '{nome_atual}':",
+            initialvalue=f"{nome_atual} (Cópia)",
+            parent=self,
+        )
+        if novo_nome and novo_nome.strip():
+            novo_limpo = novo_nome.strip()
+            res = self.config_mgr.duplicar_projeto(self.config_mgr.projeto_id, novo_limpo)
+            if res:
+                self._atualizar_lista_projetos_combobox()
+                self._carregar_configuracoes_salvas()
+                self._atualizar_clipes_detectados()
+                messagebox.showinfo("Projeto Duplicado", f"Cópia '{novo_limpo}' criada com sucesso!")
+
+    def _acao_excluir_projeto(self):
+        projetos = self.config_mgr.listar_projetos()
+        if len(projetos) <= 1:
+            messagebox.showwarning(
+                "Aviso",
+                "Você possui apenas um projeto. Crie outro antes de excluir este.",
+                parent=self,
+            )
+            return
+
+        nome_atual = self.config_mgr.projeto_nome
+        if messagebox.askyesno(
+            "Excluir Projeto",
+            f"Deseja realmente excluir o projeto '{nome_atual}' do banco SQLite3?\nEsta ação não poderá ser desfeita.",
+            parent=self,
+        ):
+            self.config_mgr.excluir_projeto(self.config_mgr.projeto_id)
+            self._atualizar_lista_projetos_combobox()
+            self._carregar_configuracoes_salvas()
+            self._atualizar_clipes_detectados()
+            messagebox.showinfo("Projeto Excluído", f"Projeto '{nome_atual}' foi removido do banco SQLite3.")
+
     def _carregar_configuracoes_salvas(self):
+        self._carregando_config = True
         cfg = self.config_mgr.load()
+
+        self._atualizar_lista_projetos_combobox()
 
         self.var_clipes_dir.set(cfg.get("clipes_dir", str(self.base_dir / "clipes")))
         self.var_output_dir.set(cfg.get("output_dir", str(self.base_dir)))
-        self.var_nome_arquivo.set(cfg.get("nome_arquivo_saida", "video_final_clube_programadores.mp4"))
-        self.var_titulo.set(cfg.get("titulo_video", "Clube dos Programadores"))
-        self.var_subtitulo.set(cfg.get("subtitulo_video", "Tecnologia que desenvolve o seu município."))
+        self.var_nome_arquivo.set(cfg.get("nome_arquivo_saida", "video_final.mp4"))
+        self.var_titulo.set(cfg.get("titulo_video", ""))
+        self.var_subtitulo.set(cfg.get("subtitulo_video", ""))
 
         salvo_res = cfg.get("resolucao_modo", FORMATOS_DISPONIVEIS[0])
         match_res = next(
@@ -946,27 +1091,28 @@ class VideoClubeApp(tk.Tk):
         self.var_resolucao.set(match_res)
         self._ao_mudar_formato()
 
-        self.var_qr_link.set(cfg.get("qr_link", "https://www.clubedosprogramadores.com.br"))
-        self.var_rep.set(cfg.get("contato_representantes", "Elson Tessarolo & Wanderlei Silva"))
-        self.var_zap.set(cfg.get("contato_whatsapp", "(27) 9 9965-1513"))
-        self.var_email.set(cfg.get("contato_email", "contato@clubedosprogramadores.com.br"))
-        self.var_site.set(cfg.get("contato_site", "www.clubedosprogramadores.com.br"))
-        self.var_incluir_tela_final.set(cfg.get("incluir_tela_final", True))
+        self.var_qr_link.set(cfg.get("qr_link", ""))
+        self.var_rep.set(cfg.get("contato_representantes", ""))
+        self.var_zap.set(cfg.get("contato_whatsapp", ""))
+        self.var_email.set(cfg.get("contato_email", ""))
+        self.var_site.set(cfg.get("contato_site", ""))
+        self.var_incluir_tela_final.set(bool(cfg.get("incluir_tela_final", True)))
 
         self.var_musica_path.set(cfg.get("musica_fundo_path", ""))
         self.var_volume_musica.set(int(cfg.get("volume_musica", 12)))
         self.lbl_vol_val.config(text=f"{self.var_volume_musica.get()}%")
 
-        self.var_velocidade.set(cfg.get("velocidade_voz", "+4%"))
+        self.var_velocidade.set(cfg.get("velocidade_voz", "+0%"))
 
         # Texto da narração
-        texto = cfg.get("texto_narracao", DEFAULT_ROTEIRO)
+        texto = cfg.get("texto_narracao", "")
         self.txt_narracao.delete("1.0", "end")
         self.txt_narracao.insert("1.0", texto)
         self._atualizar_estatisticas_texto()
 
         # Configuração do Dropdown de vozes
         self._popular_dropdown_vozes()
+        self._carregando_config = False
 
     def _ao_alterar_campo(self, chave: str, valor: any):
         if self._carregando_config:
@@ -1162,9 +1308,9 @@ class VideoClubeApp(tk.Tk):
             self._ao_digitar_texto_narracao()
 
     def _restaurar_texto_padrao(self):
-        if messagebox.askyesno("Restaurar Texto", "Deseja restaurar o roteiro padrão institucional?"):
+        if messagebox.askyesno("Inserir Roteiro Exemplo", "Deseja preencher a caixa com um roteiro modelo de exemplo?"):
             self.txt_narracao.delete("1.0", "end")
-            self.txt_narracao.insert("1.0", DEFAULT_ROTEIRO)
+            self.txt_narracao.insert("1.0", ROTEIRO_EXEMPLO)
             self._ao_digitar_texto_narracao()
 
     def _colar_texto_narracao(self):

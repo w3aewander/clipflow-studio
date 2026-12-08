@@ -14,7 +14,8 @@ O **ClipFlow Studio** é uma aplicação completa e leve desenvolvida em **Pytho
 - Suporta nativamente os formatos **9:16 Vertical** (Reels, TikTok, Shorts) e **16:9 Horizontal** (YouTube clássico e TV).
 - Gera automaticamente tela final institucional adaptativa com **QR Code dinâmico**, título, chamada e contatos.
 - Mixagem inteligente de áudio (narração + trilha sonora opcional com controle de volume).
-- Interface gráfica amigável, responsiva, com logs em tempo real, cancelamento instantâneo e **persistência automática** de todas as configurações.
+- **Persistência Relacional via SQLite3 (`clipflow.db`):** Gestão versátil de múltiplos projetos/templates (criar, duplicar, renomear e excluir), sem dados chumbados (zero hardcode).
+- Interface gráfica amigável, responsiva, com logs em tempo real, cancelamento instantâneo e sincronização automática.
 
 ---
 
@@ -70,8 +71,11 @@ python3 app.py
 ### 2. Modo Terminal (CLI)
 Para servidores ou renderizações em lote sem interface gráfica:
 ```bash
-# Renderização com configurações persistidas
+# Renderização com configurações persistidas no SQLite3
 python3 gerar_video.py --cli
+
+# Executando um projeto específico cadastrado no SQLite3
+python3 gerar_video.py --cli --projeto "Campanha Shorts"
 
 # Forçando o formato 9:16 Vertical (Reels / TikTok)
 python3 gerar_video.py --cli --formato 9:16
@@ -87,7 +91,7 @@ python3 gerar_video.py --cli --formato 16:9
 - **Autor:** Wanderlei Silva do Carmo
 - **E-mail:** [contato@tecnologiaws.com.br](mailto:contato@tecnologiaws.com.br)
 - **Função:** Eng. Arq. Software
-- **Versão:** 1.1.0
+- **Versão:** 1.2.0
 
 ---
 

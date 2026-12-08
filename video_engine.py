@@ -130,9 +130,9 @@ def gerar_imagem_tela_final(
     caminho_png: Path,
     largura: int,
     altura: int,
-    titulo: str = "Clube dos Programadores",
-    subtitulo: str = "Tecnologia que desenvolve o seu município.",
-    qr_link: str = "https://www.clubedosprogramadores.com.br",
+    titulo: str = "",
+    subtitulo: str = "",
+    qr_link: str = "",
     contatos: Optional[List[Tuple[str, str, str]]] = None,
 ):
     """Gera o PNG com design sofisticado, moderno e responsivo à resolução."""
@@ -150,9 +150,11 @@ def gerar_imagem_tela_final(
     f_texto = carregar_fonte(int(min(largura, altura) * 0.026), negrito=False)
     f_peq = carregar_fonte(int(min(largura, altura) * 0.022), negrito=True)
 
-    # QR Code
+    # QR Code (gera se houver link válido)
+    tem_qr = bool(qr_link and qr_link.strip())
+    link_qr_final = qr_link.strip() if tem_qr else "https://github.com/w3aewander/clipflow-studio"
     qr = qrcode.QRCode(box_size=10, border=2)
-    qr.add_data(qr_link if qr_link.strip() else "https://www.clubedosprogramadores.com.br")
+    qr.add_data(link_qr_final)
     qr.make(fit=True)
     qr_img = qr.make_image(fill_color="#0f172a", back_color="#ffffff").convert("RGB")
 
@@ -160,13 +162,7 @@ def gerar_imagem_tela_final(
     qr_img = qr_img.resize((qr_size, qr_size), Image.Resampling.NEAREST)
 
     if contatos is None:
-        contatos = [
-            ("Representantes / Parceiros:", "#94a3b8", "peq"),
-            ("Elson Tessarolo & Wanderlei Silva", "#ffffff", "sub"),
-            ("WhatsApp: (27) 9 9965-1513", "#34d399", "sub"),
-            ("contato@clubedosprogramadores.com.br", "#e2e8f0", "texto"),
-            ("www.clubedosprogramadores.com.br", "#93c5fd", "texto"),
-        ]
+        contatos = []
 
     fonte_map = {"peq": f_peq, "sub": f_sub, "texto": f_texto}
 
@@ -423,17 +419,25 @@ class VideoEngine:
                     dur_tela_final = max(5.0, (dur_narracao - dur_total_clipes) + 2.0)
                     emit_log(f"Gerando tela final com QR Code ({dur_tela_final:.1f}s)...")
 
-                    titulo = config.get("titulo_video", "Clube dos Programadores")
-                    subtitulo = config.get("subtitulo_video", "Tecnologia que desenvolve o seu município.")
-                    qr_link = config.get("qr_link", "https://www.clubedosprogramadores.com.br")
+                    titulo = config.get("titulo_video", "").strip()
+                    subtitulo = config.get("subtitulo_video", "").strip()
+                    qr_link = config.get("qr_link", "").strip()
 
-                    contatos = [
-                        ("Representantes / Parceiros:", "#94a3b8", "peq"),
-                        (config.get("contato_representantes", "Elson Tessarolo & Wanderlei Silva"), "#ffffff", "sub"),
-                        (f"WhatsApp: {config.get('contato_whatsapp', '(27) 9 9965-1513')}", "#34d399", "sub"),
-                        (f"E-mail: {config.get('contato_email', 'contato@clubedosprogramadores.com.br')}", "#e2e8f0", "texto"),
-                        (f"Portal: {config.get('contato_site', 'www.clubedosprogramadores.com.br')}", "#93c5fd", "texto"),
-                    ]
+                    contatos = []
+                    rep = config.get("contato_representantes", "").strip()
+                    zap = config.get("contato_whatsapp", "").strip()
+                    email = config.get("contato_email", "").strip()
+                    site = config.get("contato_site", "").strip()
+
+                    if rep:
+                        contatos.append(("Contato / Apresentação:", "#94a3b8", "peq"))
+                        contatos.append((rep, "#ffffff", "sub"))
+                    if zap:
+                        contatos.append((f"WhatsApp: {zap}", "#34d399", "sub"))
+                    if email:
+                        contatos.append((f"E-mail: {email}", "#e2e8f0", "texto"))
+                    if site:
+                        contatos.append((f"Portal: {site}", "#93c5fd", "texto"))
 
                     tela_png = tmp / "tela_final.png"
                     gerar_imagem_tela_final(
