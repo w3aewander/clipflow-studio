@@ -6,10 +6,10 @@ Este documento registra as decisões de arquitetura, padrões adotados, modelo d
 
 ## 📌 Identidade do Software & Metadados
 - **Nome Oficial:** ClipFlow Studio
-- **Versão Atual:** `1.3.0` (definida em `version.py`)
+- **Versão Atual:** `1.3.1` (definida em `version.py`)
 - **Autor e Arquiteto:** Wanderlei Silva do Carmo (`contato@tecnologiaws.com.br`), *Eng. Arq. Software*
 - **Repositório GitHub:** `https://github.com/w3aewander/clipflow-studio`
-- **Release Milestone:** `v1.3.0` (Versão congelada com binário standalone compilado)
+- **Release Milestone:** `v1.3.1` (Robustez com validação defensiva de mídias e tratamento de clipes vazios)
 - **Licença:** Proprietário / Comunidade Open-Source
 
 ---
@@ -37,6 +37,10 @@ Este documento registra as decisões de arquitetura, padrões adotados, modelo d
 3. **Multi-threading Seguro na Interface TCL/TK:**
    - Todo processamento pesado (FFmpeg, síntese de áudio Edge-TTS, downloads e verificações) é executado em threads dedicadas em background.
    - Comunicação com a interface gráfica é feita exclusivamente via `queue.Queue` thread-safe.
+4. **Validação Defensiva de Mídias e Tratamento de Clipes Vazios (v1.3.1):**
+   - Arquivos com tamanho zero (0 bytes) ou corrompidos são identificados proativamente na listagem de clipes (`video_engine.py` e `app.py`).
+   - A interface exibe avisos detalhados e amigáveis (`⚠️ arquivo - 0.0 MB (Arquivo Vazio)`) prevenindo falhas abruptas do FFprobe (`CalledProcessError: non-zero exit status 1`).
+   - O pipeline protege tanto vídeos quanto áudios de trilha contra leituras de arquivos inexistentes ou zerados.
 
 ---
 

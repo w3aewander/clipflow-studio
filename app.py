@@ -31,7 +31,7 @@ from PIL import Image, ImageTk
 
 from config_manager import ConfigManager, ROTEIRO_EXEMPLO
 from tts_manager import TTSManager, VoiceInfo
-from video_engine import VideoEngine, verificar_ferramentas_ffmpeg, FORMATOS_DISPONIVEIS
+from video_engine import VideoEngine, verificar_ferramentas_ffmpeg, FORMATOS_DISPONIVEIS, EXTENSOES_VIDEO
 from version import (
     __app_name__,
     __version__,
@@ -1379,24 +1379,42 @@ class VideoClubeApp(tk.Tk):
             )
             return
 
+        zerados = [
+            f for f in pasta.iterdir()
+            if f.is_file() and f.suffix.lower() in EXTENSOES_VIDEO and f.stat().st_size == 0
+        ]
         clipes = self.video_engine.listar_clipes(pasta)
         if not clipes:
-            self.lbl_clipes_resumo.config(
-                text="⚠️ Nenhum vídeo (.mp4, .mov, etc.) encontrado na pasta.",
-                fg="#d97706",
-            )
-            self.tree_clipes.insert("", "end", values=("-", "Nenhum clipe .mp4 encontrado nesta pasta", "-"))
+            if zerados:
+                self.lbl_clipes_resumo.config(
+                    text=f"⚠️ {len(zerados)} arquivo(s) com 0 bytes encontrado(s). O arquivo está vazio e não pôde ser lido.",
+                    fg="#e11d48",
+                )
+                for f_zero in zerados:
+                    self.tree_clipes.insert("", "end", values=("⚠️", f_zero.name, "0.0 MB (Arquivo Vazio)"))
+            else:
+                self.lbl_clipes_resumo.config(
+                    text="⚠️ Nenhum vídeo (.mp4, .mov, etc.) encontrado na pasta.",
+                    fg="#d97706",
+                )
+                self.tree_clipes.insert("", "end", values=("-", "Nenhum clipe .mp4 encontrado nesta pasta", "-"))
             return
 
         tamanho_total = sum(c.stat().st_size for c in clipes) / (1024 * 1024)
+        msg_resumo = f"✓ {len(clipes)} clipe(s) válido(s) (Total: {tamanho_total:.1f} MB)"
+        if zerados:
+            msg_resumo += f" — ⚠️ {len(zerados)} arquivo(s) vazio(s) ignorado(s)"
         self.lbl_clipes_resumo.config(
-            text=f"✓ {len(clipes)} clipes encontrados (Total: {tamanho_total:.1f} MB)",
-            fg="#059669",
+            text=msg_resumo,
+            fg="#059669" if not zerados else "#d97706",
         )
 
         for i, c in enumerate(clipes, 1):
             t_mb = c.stat().st_size / (1024 * 1024)
             self.tree_clipes.insert("", "end", values=(f"{i:02d}", c.name, f"{t_mb:.1f} MB"))
+
+        for f_zero in zerados:
+            self.tree_clipes.insert("", "end", values=("⚠️", f_zero.name, "0.0 MB (Vazio)"))
 
     # ==================== EDIÇÃO DE TEXTO AUXILIAR ====================
     def _limpar_texto_narracao(self):

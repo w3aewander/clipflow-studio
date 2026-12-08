@@ -1,6 +1,6 @@
 # 🎬 ClipFlow Studio
 
-[![Versão](https://img.shields.io/badge/versão-1.3.0-blue.svg)](version.py)
+[![Versão](https://img.shields.io/badge/versão-1.3.1-blue.svg)](version.py)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Licença](https://img.shields.io/badge/licença-Proprietária%20%2F%20Open--Source-green.svg)](LICENSE)
 [![Interface](https://img.shields.io/badge/GUI-TCL%2FTK%20%28Tkinter%29-orange.svg)](app.py)

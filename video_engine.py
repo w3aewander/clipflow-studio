@@ -65,6 +65,11 @@ def verificar_ferramentas_ffmpeg() -> Tuple[bool, str]:
 
 def obter_info_video(caminho: Path) -> Tuple[int, int, float]:
     """Retorna (largura, altura, duracao_em_segundos)."""
+    if not caminho.exists():
+        raise FileNotFoundError(f"Arquivo de vídeo não encontrado: {caminho}")
+    if caminho.stat().st_size == 0:
+        raise ValueError(f"O arquivo de vídeo '{caminho.name}' está vazio (0 bytes).")
+
     cmd = [
         "ffprobe",
         "-v", "error",
@@ -74,7 +79,12 @@ def obter_info_video(caminho: Path) -> Tuple[int, int, float]:
         "-of", "json",
         str(caminho),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    except subprocess.CalledProcessError as e:
+        erro_detalhe = e.stderr.strip() if e.stderr else "Erro desconhecido ao ler stream"
+        raise RuntimeError(f"O arquivo '{caminho.name}' é inválido ou corrompido: {erro_detalhe}") from e
+
     dados = json.loads(res.stdout)
     streams = dados.get("streams", [])
     if not streams:
@@ -87,6 +97,11 @@ def obter_info_video(caminho: Path) -> Tuple[int, int, float]:
 
 def obter_duracao_audio(caminho: Path) -> float:
     """Retorna duracao em segundos do arquivo de áudio."""
+    if not caminho.exists():
+        raise FileNotFoundError(f"Arquivo de áudio não encontrado: {caminho}")
+    if caminho.stat().st_size == 0:
+        raise ValueError(f"O arquivo de áudio '{caminho.name}' está vazio (0 bytes).")
+
     cmd = [
         "ffprobe",
         "-v", "error",
@@ -94,7 +109,12 @@ def obter_duracao_audio(caminho: Path) -> float:
         "-of", "default=noprint_wrappers=1:nokey=1",
         str(caminho),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    except subprocess.CalledProcessError as e:
+        erro_detalhe = e.stderr.strip() if e.stderr else "Erro desconhecido ao ler áudio"
+        raise RuntimeError(f"Falha ao ler áudio '{caminho.name}': {erro_detalhe}") from e
+
     return float(res.stdout.strip())
 
 
@@ -258,7 +278,7 @@ class VideoEngine:
             return []
         clipes = [
             f for f in p.iterdir()
-            if f.is_file() and f.suffix.lower() in EXTENSOES_VIDEO
+            if f.is_file() and f.suffix.lower() in EXTENSOES_VIDEO and f.stat().st_size > 0
         ]
         clipes.sort(key=natural_sort_key)
         return clipes
