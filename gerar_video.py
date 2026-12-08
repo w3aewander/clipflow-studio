@@ -46,6 +46,10 @@ def main():
     if "--cli" not in sys.argv:
         if os.environ.get("DISPLAY"):
             try:
+                print(f"🎬 Iniciando {__app_name__} v{__version__}...", flush=True)
+                print("🖥️  Interface gráfica aberta via WSLg / X11.", flush=True)
+                print("💡 Se a janela estiver atrás de outras telas, clique no ícone do Remote Desktop / ClipFlow na barra do Windows.", flush=True)
+                print("ℹ️  Pressione Ctrl+C neste terminal ou feche a janela gráfica para encerrar.\n", flush=True)
                 from app import VideoClubeApp
                 app = VideoClubeApp()
                 app.mainloop()

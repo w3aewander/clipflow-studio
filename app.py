@@ -93,6 +93,15 @@ class VideoClubeApp(tk.Tk):
         # Atualiza contagem de clipes inicial
         self._atualizar_clipes_detectados()
 
+        # Força elevação e foco no Windows/WSLg para a janela aparecer na frente
+        try:
+            self.lift()
+            self.attributes("-topmost", True)
+            self.after(300, lambda: self.attributes("-topmost", False))
+            self.focus_force()
+        except Exception:
+            pass
+
     def _obter_icone_base64(self) -> str:
         # Ícone minimalista padrão transparente
         return ""
@@ -1642,6 +1651,10 @@ class VideoClubeApp(tk.Tk):
 
 
 def main():
+    print(f"🎬 Iniciando {__app_name__} v{__version__}...", flush=True)
+    print("🖥️  Interface gráfica aberta via WSLg / X11.", flush=True)
+    print("💡 Se a janela estiver atrás de outras telas, clique no ícone do Remote Desktop / ClipFlow na barra do Windows.", flush=True)
+    print("ℹ️  Pressione Ctrl+C neste terminal ou feche a janela gráfica para encerrar.\n", flush=True)
     app = VideoClubeApp()
     app.mainloop()
 
