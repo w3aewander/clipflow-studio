@@ -51,8 +51,8 @@ class VideoClubeApp(tk.Tk):
         super().__init__()
 
         self.title(f"{__app_name__} v{__version__} - Gerador de Vídeos com Narração IA")
-        self.geometry("1020x790")
-        self.minsize(880, 660)
+        self.geometry("1100x690")
+        self.minsize(900, 540)
 
         # Configura ícone da janela se possível
         try:
@@ -91,7 +91,7 @@ class VideoClubeApp(tk.Tk):
         threading.Thread(target=self._atualizar_vozes_background, daemon=True).start()
 
         # Atualiza contagem de clipes inicial
-        self.after(200, self._atualizar_clipes_detectados)
+        self._atualizar_clipes_detectados()
 
     def _obter_icone_base64(self) -> str:
         # Ícone minimalista padrão transparente
@@ -178,6 +178,24 @@ class VideoClubeApp(tk.Tk):
             thickness=20,
         )
 
+        # Treeview Estilo
+        style.configure(
+            "Treeview",
+            background="#ffffff",
+            foreground="#0f172a",
+            rowheight=26,
+            fieldbackground="#ffffff",
+            font=("DejaVu Sans", 9),
+        )
+        style.configure(
+            "Treeview.Heading",
+            background="#e2e8f0",
+            foreground="#1e293b",
+            font=("DejaVu Sans", 9, "bold"),
+            padding=[6, 4],
+        )
+        style.map("Treeview", background=[("selected", "#0284c7")], foreground=[("selected", "#ffffff")])
+
     def _criar_componentes(self):
         # 1. Topo / Cabeçalho
         top_frame = tk.Frame(self, bg="#0f172a", height=68)
@@ -231,6 +249,22 @@ class VideoClubeApp(tk.Tk):
             command=self._abrir_dialogo_sobre,
         )
         btn_sobre.pack(side="right")
+
+        self.btn_gerar_topo = tk.Button(
+            top_right_box,
+            text="🚀 Executar Vídeo",
+            font=("DejaVu Sans", 9, "bold"),
+            fg="#ffffff",
+            bg="#059669",
+            activeforeground="#ffffff",
+            activebackground="#047857",
+            relief="flat",
+            padx=12,
+            pady=4,
+            cursor="hand2",
+            command=self._acao_iniciar_geracao,
+        )
+        self.btn_gerar_topo.pack(side="right", padx=(0, 10))
 
         # 2. Barra de Gestão de Projetos SQLite
         proj_bar = tk.Frame(self, bg="#1e293b", padx=14, pady=8)
@@ -310,33 +344,13 @@ class VideoClubeApp(tk.Tk):
         )
         lbl_db_info.pack(side="right")
 
-        # 3. Área Central com Abas (Notebook)
-        self.notebook = ttk.Notebook(self)
-        self.notebook.pack(side="top", fill="both", expand=True, padx=12, pady=(10, 5))
-
-        # Criação das 4 Abas principais
-        self.tab_clipes = ttk.Frame(self.notebook)
-        self.tab_narracao = ttk.Frame(self.notebook)
-        self.tab_tela_final = ttk.Frame(self.notebook)
-        self.tab_logs = ttk.Frame(self.notebook)
-
-        self.notebook.add(self.tab_clipes, text=" 🎞️ Clipes & Destino ")
-        self.notebook.add(self.tab_narracao, text=" 🎙️ Narração & Vozes Gratuitas ")
-        self.notebook.add(self.tab_tela_final, text=" 🎨 Tela Final & Trilha ")
-        self.notebook.add(self.tab_logs, text=" 📊 Console & Progresso ")
-
-        self._montar_aba_clipes()
-        self._montar_aba_narracao()
-        self._montar_aba_tela_final()
-        self._montar_aba_logs()
-
-        # 3. Rodapé Fixo com Botão de Ação e Barra de Progresso
+        # 3. Rodapé Fixo com Botão de Ação e Barra de Progresso (EMBALADO PRIMEIRO PARA NUNCA FICAR CORTADO)
         bottom_frame = tk.Frame(self, bg="#ffffff", relief="groove", borderwidth=1)
-        bottom_frame.pack(side="bottom", fill="x", padx=12, pady=(0, 10))
+        bottom_frame.pack(side="bottom", fill="x", padx=10, pady=(0, 6))
 
         # Linha de Status e Progresso
         prog_row = tk.Frame(bottom_frame, bg="#ffffff")
-        prog_row.pack(fill="x", padx=14, pady=(10, 6))
+        prog_row.pack(fill="x", padx=14, pady=(6, 4))
 
         self.lbl_progresso_status = tk.Label(
             prog_row,
@@ -363,11 +377,11 @@ class VideoClubeApp(tk.Tk):
             mode="determinate",
             style="Horizontal.TProgressbar",
         )
-        self.progress_bar.pack(fill="x", padx=14, pady=(0, 10))
+        self.progress_bar.pack(fill="x", padx=14, pady=(0, 6))
 
         # Linha de Botões de Ação
         btn_row = tk.Frame(bottom_frame, bg="#ffffff")
-        btn_row.pack(fill="x", padx=14, pady=(0, 10))
+        btn_row.pack(fill="x", padx=14, pady=(0, 6))
 
         self.btn_abrir_pasta = ttk.Button(
             btn_row,
@@ -418,45 +432,70 @@ class VideoClubeApp(tk.Tk):
 
         lbl_footer_info = tk.Label(
             footer_row,
-            text="Formatos: 9:16 (Reels/Shorts) & 16:9 (YouTube) • Edge Neural TTS",
+            text="Formatos: 9:16 (Reels/Shorts) & 16:9 (YouTube) • Edge Neural TTS • SQLite3",
             font=("DejaVu Sans", 8, "bold"),
             fg="#059669",
             bg="#f8fafc",
         )
         lbl_footer_info.pack(side="right", padx=12)
 
-    # ==================== ABA 1: CLIPES E DESTINO ====================
-    def _montar_aba_clipes(self):
-        frame = tk.Frame(self.tab_clipes, bg="#ffffff", padx=16, pady=16)
-        frame.pack(fill="both", expand=True)
+        # 4. Área Central com Abas (Notebook - EMBALADO POR ÚLTIMO COM EXPAND=TRUE)
+        self.notebook = ttk.Notebook(self)
+        self.notebook.pack(side="top", fill="both", expand=True, padx=10, pady=(4, 4))
 
-        # Seção 1: Diretório de Clipes
-        lbl_s1 = ttk.Label(frame, text="1. Diretório dos Clipes de Vídeo", style="Section.TLabel")
-        lbl_s1.grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 4))
+        # Criação das 4 Abas principais
+        self.tab_clipes = ttk.Frame(self.notebook)
+        self.tab_narracao = ttk.Frame(self.notebook)
+        self.tab_tela_final = ttk.Frame(self.notebook)
+        self.tab_logs = ttk.Frame(self.notebook)
+
+        self.notebook.add(self.tab_clipes, text=" 🎞️ Clipes & Destino ")
+        self.notebook.add(self.tab_narracao, text=" 🎙️ Narração & Vozes Gratuitas ")
+        self.notebook.add(self.tab_tela_final, text=" 🎨 Tela Final & Trilha ")
+        self.notebook.add(self.tab_logs, text=" 📊 Console & Progresso ")
+
+        self._montar_aba_clipes()
+        self._montar_aba_narracao()
+        self._montar_aba_tela_final()
+        self._montar_aba_logs()
+
+    # ==================== ABA 1: CLIPES E DESTINO (LAYOUT 2 COLUNAS) ====================
+    def _montar_aba_clipes(self):
+        container = tk.Frame(self.tab_clipes, bg="#f8fafc")
+        container.pack(fill="both", expand=True, padx=10, pady=10)
+
+        container.columnconfigure(0, weight=5)
+        container.columnconfigure(1, weight=5)
+        container.rowconfigure(0, weight=1)
+
+        # ================= PAINEL ESQUERDO: CLIPES DETECTADOS =================
+        col_esquerda = tk.Frame(container, bg="#ffffff", padx=12, pady=12, relief="solid", borderwidth=1)
+        col_esquerda.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
+
+        lbl_s1 = ttk.Label(col_esquerda, text="🎞️ 1. Clipes de Vídeo Detectados", style="Section.TLabel")
+        lbl_s1.pack(anchor="w", pady=(0, 4))
 
         lbl_desc1 = ttk.Label(
-            frame,
-            text="Escolha a pasta onde se encontram os clipes que serão unidos sequencialmente.",
+            col_esquerda,
+            text="Pasta com os clipes que serão unidos em ordem sequencial:",
             style="SubHeader.TLabel",
         )
-        lbl_desc1.grid(row=1, column=0, columnspan=3, sticky="w", pady=(0, 8))
+        lbl_desc1.pack(anchor="w", pady=(0, 4))
+
+        box_dir = tk.Frame(col_esquerda, bg="#ffffff")
+        box_dir.pack(fill="x", pady=(0, 6))
 
         self.var_clipes_dir = tk.StringVar()
         self.var_clipes_dir.trace_add("write", lambda *_: self._ao_alterar_campo("clipes_dir", self.var_clipes_dir.get()))
+        entry_clipes = ttk.Entry(box_dir, textvariable=self.var_clipes_dir, font=("DejaVu Sans", 9))
+        entry_clipes.pack(side="left", fill="x", expand=True, padx=(0, 6))
 
-        entry_clipes = ttk.Entry(frame, textvariable=self.var_clipes_dir, font=("DejaVu Sans", 10))
-        entry_clipes.grid(row=2, column=0, columnspan=2, sticky="ew", padx=(0, 8), pady=2)
-
-        btn_browse_clipes = ttk.Button(
-            frame,
-            text="Procurar Pasta...",
-            command=self._procurar_pasta_clipes,
-        )
-        btn_browse_clipes.grid(row=2, column=2, sticky="e")
+        btn_browse_clipes = ttk.Button(box_dir, text="Procurar...", command=self._procurar_pasta_clipes)
+        btn_browse_clipes.pack(side="right")
 
         # Badge e resumo dos clipes encontrados
-        clip_info_box = tk.Frame(frame, bg="#f1f5f9", padx=10, pady=8, relief="groove", borderwidth=1)
-        clip_info_box.grid(row=3, column=0, columnspan=3, sticky="ew", pady=(8, 14))
+        clip_info_box = tk.Frame(col_esquerda, bg="#f1f5f9", padx=10, pady=6, relief="groove", borderwidth=1)
+        clip_info_box.pack(fill="x", pady=(0, 8))
 
         self.lbl_clipes_resumo = tk.Label(
             clip_info_box,
@@ -466,110 +505,148 @@ class VideoClubeApp(tk.Tk):
             fg="#0f172a",
             anchor="w",
         )
-        self.lbl_clipes_resumo.pack(side="left")
+        self.lbl_clipes_resumo.pack(side="left", fill="x", expand=True)
 
-        btn_refresh_clipes = ttk.Button(
-            clip_info_box,
-            text="🔄 Atualizar Lista",
-            command=self._atualizar_clipes_detectados,
-        )
+        btn_refresh_clipes = ttk.Button(clip_info_box, text="🔄 Atualizar", command=self._atualizar_clipes_detectados)
         btn_refresh_clipes.pack(side="right")
 
-        # Lista visual dos clipes
-        lbl_clip_list = ttk.Label(frame, text="Ordem de Unificação dos Clipes Detectados:", style="Muted.TLabel")
-        lbl_clip_list.grid(row=4, column=0, columnspan=3, sticky="w", pady=(2, 4))
+        lbl_clip_list = ttk.Label(col_esquerda, text="Ordem de Unificação dos Clipes (Automática por Numeração):", style="Muted.TLabel")
+        lbl_clip_list.pack(anchor="w", pady=(0, 4))
 
-        list_container = tk.Frame(frame, bg="#ffffff")
-        list_container.grid(row=5, column=0, columnspan=3, sticky="nsew", pady=(0, 14))
+        # Treeview de Clipes (OCUPA TODO O ESPAÇO VERTICAL RESTANTE COM SCROLLBAR)
+        tree_frame = tk.Frame(col_esquerda, bg="#ffffff")
+        tree_frame.pack(fill="both", expand=True, pady=(0, 6))
 
-        scrollbar_clipes = ttk.Scrollbar(list_container, orient="vertical")
-        self.listbox_clipes = tk.Listbox(
-            list_container,
-            yscrollcommand=scrollbar_clipes.set,
-            font=("DejaVu Sans Mono", 9),
-            height=6,
-            selectmode="single",
-            bg="#f8fafc",
-            fg="#0f172a",
-            relief="solid",
-            borderwidth=1,
+        sb_clipes = ttk.Scrollbar(tree_frame, orient="vertical")
+        self.tree_clipes = ttk.Treeview(
+            tree_frame,
+            columns=("num", "nome", "tamanho"),
+            show="headings",
+            selectmode="browse",
+            yscrollcommand=sb_clipes.set,
         )
-        scrollbar_clipes.config(command=self.listbox_clipes.yview)
-        self.listbox_clipes.pack(side="left", fill="both", expand=True)
-        scrollbar_clipes.pack(side="right", fill="y")
+        sb_clipes.config(command=self.tree_clipes.yview)
 
-        # Seção 2: Diretório de Destino e Título
-        lbl_s2 = ttk.Label(frame, text="2. Configurações do Vídeo Final", style="Section.TLabel")
-        lbl_s2.grid(row=6, column=0, columnspan=3, sticky="w", pady=(8, 4))
+        self.tree_clipes.heading("num", text="#")
+        self.tree_clipes.heading("nome", text="Nome do Clipe")
+        self.tree_clipes.heading("tamanho", text="Tamanho")
 
-        # Título do Vídeo
-        lbl_tit = ttk.Label(frame, text="Título do Vídeo:", style="CardLabel.TLabel")
-        lbl_tit.grid(row=7, column=0, sticky="w", pady=4)
+        self.tree_clipes.column("num", width=42, minwidth=35, anchor="center", stretch=False)
+        self.tree_clipes.column("nome", width=220, minwidth=140, anchor="w", stretch=True)
+        self.tree_clipes.column("tamanho", width=85, minwidth=70, anchor="e", stretch=False)
 
+        self.tree_clipes.pack(side="left", fill="both", expand=True)
+        sb_clipes.pack(side="right", fill="y")
+
+        box_clip_actions = tk.Frame(col_esquerda, bg="#ffffff")
+        box_clip_actions.pack(fill="x")
+
+        btn_abrir_pasta_c = ttk.Button(
+            box_clip_actions,
+            text="📂 Abrir Pasta dos Clipes",
+            command=self._acao_abrir_pasta_clipes,
+        )
+        btn_abrir_pasta_c.pack(side="left")
+
+        # ================= PAINEL DIREITO: PARÂMETROS & EXECUÇÃO =================
+        col_direita = tk.Frame(container, bg="#ffffff", padx=14, pady=12, relief="solid", borderwidth=1)
+        col_direita.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
+
+        lbl_s2 = ttk.Label(col_direita, text="⚙️ 2. Configurações do Vídeo Final", style="Section.TLabel")
+        lbl_s2.pack(anchor="w", pady=(0, 6))
+
+        form_grid = tk.Frame(col_direita, bg="#ffffff")
+        form_grid.pack(fill="x", pady=(0, 4))
+        form_grid.columnconfigure(1, weight=1)
+
+        # 1. Título do Vídeo
+        tk.Label(form_grid, text="Título:", font=("DejaVu Sans", 9, "bold"), bg="#ffffff", fg="#1e293b").grid(row=0, column=0, sticky="w", pady=3, padx=(0, 8))
         self.var_titulo = tk.StringVar()
         self.var_titulo.trace_add("write", lambda *_: self._ao_alterar_campo("titulo_video", self.var_titulo.get()))
-        entry_titulo = ttk.Entry(frame, textvariable=self.var_titulo, font=("DejaVu Sans", 10))
-        entry_titulo.grid(row=7, column=1, columnspan=2, sticky="ew", pady=4)
+        entry_titulo = ttk.Entry(form_grid, textvariable=self.var_titulo, font=("DejaVu Sans", 10))
+        entry_titulo.grid(row=0, column=1, sticky="ew", pady=3)
 
-        # Diretório de Saída
-        lbl_dest = ttk.Label(frame, text="Pasta de Saída:", style="CardLabel.TLabel")
-        lbl_dest.grid(row=8, column=0, sticky="w", pady=4)
+        # 2. Subtítulo
+        tk.Label(form_grid, text="Subtítulo:", font=("DejaVu Sans", 9, "bold"), bg="#ffffff", fg="#1e293b").grid(row=1, column=0, sticky="w", pady=3, padx=(0, 8))
+        self.var_subtitulo = tk.StringVar()
+        self.var_subtitulo.trace_add("write", lambda *_: self._ao_alterar_campo("subtitulo_video", self.var_subtitulo.get()))
+        entry_sub = ttk.Entry(form_grid, textvariable=self.var_subtitulo, font=("DejaVu Sans", 10))
+        entry_sub.grid(row=1, column=1, sticky="ew", pady=3)
 
+        # 3. Pasta de Saída
+        tk.Label(form_grid, text="Pasta Destino:", font=("DejaVu Sans", 9, "bold"), bg="#ffffff", fg="#1e293b").grid(row=2, column=0, sticky="w", pady=3, padx=(0, 8))
+        box_out = tk.Frame(form_grid, bg="#ffffff")
+        box_out.grid(row=2, column=1, sticky="ew", pady=3)
         self.var_output_dir = tk.StringVar()
         self.var_output_dir.trace_add("write", lambda *_: self._ao_alterar_campo("output_dir", self.var_output_dir.get()))
-        entry_dest = ttk.Entry(frame, textvariable=self.var_output_dir, font=("DejaVu Sans", 10))
-        entry_dest.grid(row=8, column=1, sticky="ew", padx=(0, 8), pady=4)
+        entry_dest = ttk.Entry(box_out, textvariable=self.var_output_dir, font=("DejaVu Sans", 9))
+        entry_dest.pack(side="left", fill="x", expand=True, padx=(0, 6))
+        btn_browse_dest = ttk.Button(box_out, text="Procurar...", command=self._procurar_pasta_destino)
+        btn_browse_dest.pack(side="right")
 
-        btn_browse_dest = ttk.Button(
-            frame,
-            text="Procurar Pasta...",
-            command=self._procurar_pasta_destino,
-        )
-        btn_browse_dest.grid(row=8, column=2, sticky="e", pady=4)
-
-        # Nome do Arquivo Final
-        lbl_arq = ttk.Label(frame, text="Nome do Arquivo:", style="CardLabel.TLabel")
-        lbl_arq.grid(row=9, column=0, sticky="w", pady=4)
-
+        # 4. Nome do Arquivo
+        tk.Label(form_grid, text="Nome Arquivo:", font=("DejaVu Sans", 9, "bold"), bg="#ffffff", fg="#1e293b").grid(row=3, column=0, sticky="w", pady=3, padx=(0, 8))
         self.var_nome_arquivo = tk.StringVar()
         self.var_nome_arquivo.trace_add("write", lambda *_: self._ao_alterar_campo("nome_arquivo_saida", self.var_nome_arquivo.get()))
-        entry_arq = ttk.Entry(frame, textvariable=self.var_nome_arquivo, font=("DejaVu Sans", 10))
-        entry_arq.grid(row=9, column=1, columnspan=2, sticky="ew", pady=4)
+        entry_arq = ttk.Entry(form_grid, textvariable=self.var_nome_arquivo, font=("DejaVu Sans", 10))
+        entry_arq.grid(row=3, column=1, sticky="ew", pady=3)
 
-        # Seção 3: Formato e Proporção do Vídeo
-        lbl_s3 = ttk.Label(frame, text="3. Formato e Proporção de Saída (Destaque 9:16)", style="Section.TLabel")
-        lbl_s3.grid(row=10, column=0, columnspan=3, sticky="w", pady=(10, 4))
-
-        lbl_res = ttk.Label(frame, text="Formato do Vídeo:", style="CardLabel.TLabel")
-        lbl_res.grid(row=11, column=0, sticky="w", pady=4)
-
+        # 5. Formato
+        tk.Label(form_grid, text="Formato / Aspect:", font=("DejaVu Sans", 9, "bold"), bg="#ffffff", fg="#1e293b").grid(row=4, column=0, sticky="w", pady=3, padx=(0, 8))
         self.var_resolucao = tk.StringVar(value=FORMATOS_DISPONIVEIS[0])
         self.var_resolucao.trace_add("write", self._ao_mudar_formato)
         cb_res = ttk.Combobox(
-            frame,
+            form_grid,
             textvariable=self.var_resolucao,
             values=FORMATOS_DISPONIVEIS,
             state="readonly",
-        )
-        cb_res.grid(row=11, column=1, columnspan=2, sticky="ew", pady=4)
-
-        self.lbl_res_desc = tk.Label(
-            frame,
-            text="",
             font=("DejaVu Sans", 9),
+        )
+        cb_res.grid(row=4, column=1, sticky="ew", pady=3)
+
+        # Descrição do Formato
+        self.lbl_res_desc = tk.Label(
+            col_direita,
+            text="",
+            font=("DejaVu Sans", 8),
             bg="#ecfdf5",
             fg="#047857",
-            padx=10,
-            pady=8,
+            padx=8,
+            pady=4,
             anchor="w",
             justify="left",
             relief="groove",
             borderwidth=1,
         )
-        self.lbl_res_desc.grid(row=12, column=0, columnspan=3, sticky="ew", pady=(4, 6))
+        self.lbl_res_desc.pack(fill="x", pady=(2, 8))
 
-        frame.columnconfigure(1, weight=1)
-        frame.rowconfigure(5, weight=1)
+        # Card de Execução Imediata dentro da Aba 1
+        card_acao = tk.Frame(col_direita, bg="#f1f5f9", padx=10, pady=8, relief="solid", borderwidth=1)
+        card_acao.pack(fill="x", pady=(2, 0))
+
+        tk.Label(
+            card_acao,
+            text="⚡ Execução Direta do Projeto:",
+            font=("DejaVu Sans", 9, "bold"),
+            fg="#1e293b",
+            bg="#f1f5f9",
+        ).pack(anchor="w", pady=(0, 4))
+
+        self.btn_gerar_tab = tk.Button(
+            card_acao,
+            text="🚀 GERAR VÍDEO COMPLETO",
+            font=("DejaVu Sans", 11, "bold"),
+            fg="#ffffff",
+            bg="#059669",
+            activeforeground="#ffffff",
+            activebackground="#047857",
+            relief="flat",
+            padx=16,
+            pady=7,
+            cursor="hand2",
+            command=self._acao_iniciar_geracao,
+        )
+        self.btn_gerar_tab.pack(fill="x")
 
     # ==================== ABA 2: NARRAÇÃO E VOZES ====================
     def _montar_aba_narracao(self):
@@ -1269,9 +1346,24 @@ class VideoClubeApp(tk.Tk):
     def _agendar_atualizacao_clipes(self):
         self.after(300, self._atualizar_clipes_detectados)
 
+    def _acao_abrir_pasta_clipes(self):
+        pasta = Path(self.var_clipes_dir.get().strip()).resolve()
+        if not pasta.exists():
+            pasta.mkdir(parents=True, exist_ok=True)
+        try:
+            if sys.platform == "win32":
+                os.startfile(str(pasta))
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", str(pasta)])
+            else:
+                subprocess.Popen(["xdg-open", str(pasta)])
+        except Exception as e:
+            messagebox.showinfo("Pasta de Clipes", f"Caminho:\n{pasta}")
+
     def _atualizar_clipes_detectados(self):
         pasta = Path(self.var_clipes_dir.get().strip())
-        self.listbox_clipes.delete(0, "end")
+        for item in self.tree_clipes.get_children():
+            self.tree_clipes.delete(item)
 
         if not pasta.exists():
             self.lbl_clipes_resumo.config(
@@ -1293,17 +1385,18 @@ class VideoClubeApp(tk.Tk):
                 text="⚠️ Nenhum vídeo (.mp4, .mov, etc.) encontrado na pasta.",
                 fg="#d97706",
             )
+            self.tree_clipes.insert("", "end", values=("-", "Nenhum clipe .mp4 encontrado nesta pasta", "-"))
             return
 
         tamanho_total = sum(c.stat().st_size for c in clipes) / (1024 * 1024)
         self.lbl_clipes_resumo.config(
-            text=f"✓ {len(clipes)} clipes de vídeo encontrados (Total: {tamanho_total:.1f} MB)",
+            text=f"✓ {len(clipes)} clipes encontrados (Total: {tamanho_total:.1f} MB)",
             fg="#059669",
         )
 
         for i, c in enumerate(clipes, 1):
             t_mb = c.stat().st_size / (1024 * 1024)
-            self.listbox_clipes.insert("end", f"{i:02d}. {c.name:<30} ({t_mb:.1f} MB)")
+            self.tree_clipes.insert("", "end", values=(f"{i:02d}", c.name, f"{t_mb:.1f} MB"))
 
     # ==================== EDIÇÃO DE TEXTO AUXILIAR ====================
     def _limpar_texto_narracao(self):
@@ -1376,6 +1469,22 @@ class VideoClubeApp(tk.Tk):
         lbl.pack(padx=16, pady=16)
 
     # ==================== EXECUÇÃO E PROCESSAMENTO ====================
+    def _definir_estado_botoes_execucao(self, executando: bool):
+        st_gerar = "disabled" if executando else "normal"
+        st_cancelar = "normal" if executando else "disabled"
+        txt_gerar = "⏳ Renderizando..." if executando else "🚀 GERAR VÍDEO COMPLETO"
+        txt_topo = "⏳ Renderizando..." if executando else "🚀 Executar Vídeo"
+
+        if hasattr(self, "btn_gerar"):
+            self.btn_gerar.config(state=st_gerar, text=txt_gerar)
+        if hasattr(self, "btn_gerar_tab"):
+            self.btn_gerar_tab.config(state=st_gerar, text=txt_gerar)
+        if hasattr(self, "btn_gerar_topo"):
+            self.btn_gerar_topo.config(state=st_gerar, text=txt_topo)
+
+        if hasattr(self, "btn_cancelar"):
+            self.btn_cancelar.config(state=st_cancelar, text="⏹️ Cancelar")
+
     def _acao_iniciar_geracao(self):
         if self.video_engine.is_running:
             return
@@ -1398,8 +1507,7 @@ class VideoClubeApp(tk.Tk):
         self.notebook.select(self.tab_logs)
         self.txt_logs.delete("1.0", "end")
 
-        self.btn_gerar.config(state="disabled")
-        self.btn_cancelar.config(state="normal")
+        self._definir_estado_botoes_execucao(executando=True)
         self.btn_assistir.config(state="disabled")
         self.progress_bar["value"] = 0
         self.lbl_progresso_pct.config(text="0%")
@@ -1499,8 +1607,7 @@ class VideoClubeApp(tk.Tk):
                 elif tipo == "COMPLETE_SUCCESS":
                     caminho = dados
                     self._ultimo_video_gerado = caminho
-                    self.btn_gerar.config(state="normal")
-                    self.btn_cancelar.config(state="disabled", text="⏹️ Cancelar")
+                    self._definir_estado_botoes_execucao(executando=False)
                     self.btn_assistir.config(state="normal")
                     self.progress_bar["value"] = 100
                     self.lbl_progresso_pct.config(text="100%")
@@ -1514,14 +1621,12 @@ class VideoClubeApp(tk.Tk):
                     )
 
                 elif tipo == "COMPLETE_CANCEL":
-                    self.btn_gerar.config(state="normal")
-                    self.btn_cancelar.config(state="disabled", text="⏹️ Cancelar")
+                    self._definir_estado_botoes_execucao(executando=False)
                     self.lbl_progresso_status.config(text="Processamento cancelado.", fg="#d97706")
                     messagebox.showwarning("Cancelado", "A renderização foi cancelada pelo usuário.")
 
                 elif tipo == "COMPLETE_ERROR":
-                    self.btn_gerar.config(state="normal")
-                    self.btn_cancelar.config(state="disabled", text="⏹️ Cancelar")
+                    self._definir_estado_botoes_execucao(executando=False)
                     self.lbl_progresso_status.config(text=f"Erro na geração do vídeo.", fg="#e11d48")
                     messagebox.showerror(
                         "Falha na Geração",

@@ -6,7 +6,7 @@ Este documento registra as decisões de arquitetura, padrões adotados, modelo d
 
 ## 📌 Identidade do Software & Metadados
 - **Nome Oficial:** ClipFlow Studio
-- **Versão Atual:** `1.2.1` (definida em `version.py`)
+- **Versão Atual:** `1.2.2` (definida em `version.py`)
 - **Autor e Arquiteto:** Wanderlei Silva do Carmo (`contato@tecnologiaws.com.br`), *Eng. Arq. Software*
 - **Repositório GitHub:** `https://github.com/w3aewander/clipflow-studio`
 - **Licença:** Proprietário / Comunidade Open-Source
@@ -14,7 +14,13 @@ Este documento registra as decisões de arquitetura, padrões adotados, modelo d
 ---
 
 ## 🏛️ Clean Architecture & Padrões Adotados
-1. **Desacoplamento e Nada Chumbado (Zero Hardcoding):**
+1. **Layout Responsivo Dividido em 2 Colunas (Aba Clipes):**
+   - Resolução de visualização para telas HD (1366x768) e Full HD maximizadas.
+   - Coluna esquerda dedicada à visualização em alta resolução da fila de clipes (`ttk.Treeview` com numeração, nome e tamanho).
+   - Coluna direita em grid compacto para configurações e acionamento rápido de execução.
+   - Fixação do rodapé (`bottom_frame.pack(side="bottom")` antes do `notebook`) garantindo que a barra de status e botões de execução nunca sejam empurrados para fora da janela.
+   - Tríplice acesso ao botão de execução: no topo da janela, dentro da Aba 1 e no rodapé permanente.
+2. **Desacoplamento e Nada Chumbado (Zero Hardcoding):**
    - Roteiros, textos institucionais, links, telefones ou nomes específicos de empresas **não** ficam hardcoded no código.
    - O sistema é completamente aberto e versátil para atender criadores de conteúdo, empresas, instituições públicas, canais do YouTube e agências.
 2. **Resiliência de Rede & Auto-Retry com Backoff Exponencial (Edge-TTS):**

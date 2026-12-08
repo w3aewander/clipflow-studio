@@ -1,6 +1,6 @@
 # 🎬 ClipFlow Studio
 
-[![Versão](https://img.shields.io/badge/versão-1.2.1-blue.svg)](version.py)
+[![Versão](https://img.shields.io/badge/versão-1.2.2-blue.svg)](version.py)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Licença](https://img.shields.io/badge/licença-Proprietária%20%2F%20Open--Source-green.svg)](LICENSE)
 [![Interface](https://img.shields.io/badge/GUI-TCL%2FTK%20%28Tkinter%29-orange.svg)](app.py)
@@ -303,7 +303,7 @@ python3 gerar_video.py --help
 
 - **Engenheiro e Arquiteto de Software:** Wanderlei Silva do Carmo
 - **E-mail de Contato:** [contato@tecnologiaws.com.br](mailto:contato@tecnologiaws.com.br)
-- **Versão:** `1.2.1`
+- **Versão:** `1.2.2`
 - **Repositório Oficial:** [github.com/w3aewander/clipflow-studio](https://github.com/w3aewander/clipflow-studio)
 
 ---
