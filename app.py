@@ -1216,13 +1216,17 @@ class VideoClubeApp(tk.Tk):
         self.btn_testar_voz.config(state="disabled", text="⏳ Gerando...")
 
         def _tarefa():
+            def on_retry_log(msg):
+                self.msg_queue.put(("LOG", (msg, "WARNING")))
+
             try:
                 self.tts_mgr.testar_previa_voz(
                     voz=voz_short,
                     texto_amostra=texto,
                     velocidade=velocidade,
+                    log_callback=on_retry_log,
                 )
-                self.msg_queue.put(("LOG", ("Reproduzindo amostra da voz...", "INFO")))
+                self.msg_queue.put(("LOG", ("Reproduzindo amostra da voz...", "SUCCESS")))
             except Exception as e:
                 self.msg_queue.put(("LOG", (f"Erro ao testar voz: {e}", "ERROR")))
                 self.msg_queue.put(("MSG_ERROR", f"Falha ao gerar prévia de voz:\n{e}"))

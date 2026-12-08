@@ -364,12 +364,20 @@ class VideoEngine:
                 narracao_path = tmp / "narracao.mp3"
                 if texto_narracao:
                     emit_log(f"Sintetizando narração com voz: {voz} (Velocidade: {velocidade})")
+
+                    def on_retry_narration(t, max_t, motivo):
+                        emit_log(
+                            f"Conexão com servidor neural oscilou. Reconectando automaticamente (Tentativa {t + 1}/{max_t})...",
+                            "WARNING",
+                        )
+
                     self.tts_manager.sintetizar(
                         texto=texto_narracao,
                         voz=voz,
                         caminho_saida=narracao_path,
                         velocidade=velocidade,
                         volume=volume,
+                        retry_callback=on_retry_narration,
                     )
                     dur_narracao = obter_duracao_audio(narracao_path)
                     emit_log(f"Narração sintetizada com sucesso! Duração: {dur_narracao:.1f}s")

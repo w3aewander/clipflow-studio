@@ -6,7 +6,7 @@ Este documento registra as decisões de arquitetura, padrões adotados, modelo d
 
 ## 📌 Identidade do Software & Metadados
 - **Nome Oficial:** ClipFlow Studio
-- **Versão Atual:** `1.2.0` (definida em `version.py`)
+- **Versão Atual:** `1.2.1` (definida em `version.py`)
 - **Autor e Arquiteto:** Wanderlei Silva do Carmo (`contato@tecnologiaws.com.br`), *Eng. Arq. Software*
 - **Repositório GitHub:** `https://github.com/w3aewander/clipflow-studio`
 - **Licença:** Proprietário / Comunidade Open-Source
@@ -17,7 +17,10 @@ Este documento registra as decisões de arquitetura, padrões adotados, modelo d
 1. **Desacoplamento e Nada Chumbado (Zero Hardcoding):**
    - Roteiros, textos institucionais, links, telefones ou nomes específicos de empresas **não** ficam hardcoded no código.
    - O sistema é completamente aberto e versátil para atender criadores de conteúdo, empresas, instituições públicas, canais do YouTube e agências.
-2. **Persistência Relacional via SQLite3 (`clipflow.db`):**
+2. **Resiliência de Rede & Auto-Retry com Backoff Exponencial (Edge-TTS):**
+   - Oscilações transitórias na conexão WebSocket com o Azure/Edge Speech (ex: `close code 1000` / `ConnectionClosedBeforeAudio`) são tratadas automaticamente com auto-retry e backoff exponencial (até 4 tentativas), sem interromper a experiência do usuário.
+   - Sistema de cache inteligente com hash MD5 de prévia de voz (`clipflow_tts_cache`), permitindo reprodução instantânea (0ms) e sem novas chamadas de rede para trechos já sintetizados.
+3. **Persistência Relacional via SQLite3 (`clipflow.db`):**
    - Conexões seguras com `threading.RLock()` e context managers.
    - Suporte completo a múltiplos projetos/templates (criar, duplicar, renomear, excluir e alternar).
    - Sincronização e auto-salvamento em tempo real a cada interação do usuário.

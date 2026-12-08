@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
 
 @dataclass
@@ -185,6 +185,8 @@ class TTSManager:
         caminho_saida: Path,
         velocidade: str = "+0%",
         volume: str = "+0%",
+        max_tentativas: int = 4,
+        retry_callback: Optional[Callable[[int, int, str], None]] = None,
     ) -> Path:
         import edge_tts
 
@@ -198,14 +200,44 @@ class TTSManager:
         rate = velocidade if velocidade.startswith(("+", "-")) else f"+{velocidade}"
         vol = volume if volume.startswith(("+", "-")) else f"+{volume}"
 
-        comunicador = edge_tts.Communicate(
-            text=texto_limpo,
-            voice=voz,
-            rate=rate,
-            volume=vol,
+        ultimo_erro = None
+        for tentativa in range(1, max_tentativas + 1):
+            try:
+                # Remove arquivo parcial se existir
+                if caminho_saida.exists() and caminho_saida.stat().st_size == 0:
+                    try:
+                        caminho_saida.unlink()
+                    except Exception:
+                        pass
+
+                comunicador = edge_tts.Communicate(
+                    text=texto_limpo,
+                    voice=voz,
+                    rate=rate,
+                    volume=vol,
+                    connect_timeout=15,
+                    receive_timeout=60,
+                )
+                await comunicador.save(str(caminho_saida))
+
+                # Valida se o arquivo gerado existe e possui tamanho de áudio válido
+                if caminho_saida.exists() and caminho_saida.stat().st_size > 300:
+                    return caminho_saida
+                else:
+                    raise IOError("Áudio gerado incompleto ou com tamanho inválido.")
+
+            except Exception as e:
+                ultimo_erro = e
+                if tentativa < max_tentativas:
+                    tempo_espera = 0.6 * tentativa
+                    if retry_callback:
+                        retry_callback(tentativa, max_tentativas, str(e))
+                    await asyncio.sleep(tempo_espera)
+
+        raise RuntimeError(
+            f"Não foi possível sintetizar a narração após {max_tentativas} tentativas. "
+            f"Serviço de voz retornou: {ultimo_erro}"
         )
-        await comunicador.save(str(caminho_saida))
-        return caminho_saida
 
     def sintetizar(
         self,
@@ -214,6 +246,8 @@ class TTSManager:
         caminho_saida: Path,
         velocidade: str = "+0%",
         volume: str = "+0%",
+        max_tentativas: int = 4,
+        retry_callback: Optional[Callable[[int, int, str], None]] = None,
     ) -> Path:
         return asyncio.run(
             self.sintetizar_async(
@@ -222,6 +256,8 @@ class TTSManager:
                 caminho_saida=caminho_saida,
                 velocidade=velocidade,
                 volume=volume,
+                max_tentativas=max_tentativas,
+                retry_callback=retry_callback,
             )
         )
 
@@ -263,6 +299,7 @@ class TTSManager:
         voz: str,
         texto_amostra: Optional[str] = None,
         velocidade: str = "+0%",
+        log_callback: Optional[Callable[[str], None]] = None,
     ) -> Path:
         if not texto_amostra or not texto_amostra.strip():
             texto_amostra = (
@@ -275,10 +312,29 @@ class TTSManager:
             if len(texto_amostra) > 140:
                 texto_amostra = texto_amostra[:140] + "..."
 
-        temp_dir = Path(tempfile.gettempdir()) / "video_clube_tts_preview"
-        temp_dir.mkdir(parents=True, exist_ok=True)
-        temp_file = temp_dir / f"preview_{voz}_{os.getpid()}.mp3"
+        import hashlib
+        hash_id = hashlib.md5(f"{voz}_{velocidade}_{texto_amostra}".encode("utf-8")).hexdigest()[:10]
 
-        self.sintetizar(texto_amostra, voz, temp_file, velocidade=velocidade)
-        self.reproduzir_audio(temp_file)
-        return temp_file
+        temp_dir = Path(tempfile.gettempdir()) / "clipflow_tts_cache"
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        cached_file = temp_dir / f"prev_{voz}_{hash_id}.mp3"
+
+        if cached_file.exists() and cached_file.stat().st_size > 500:
+            self.reproduzir_audio(cached_file)
+            return cached_file
+
+        def on_retry(tentativa, max_tentativas, motivo):
+            if log_callback:
+                log_callback(
+                    f"Conexão do serviço de voz oscilou. Reconectando automaticamente (Tentativa {tentativa + 1}/{max_tentativas})..."
+                )
+
+        self.sintetizar(
+            texto=texto_amostra,
+            voz=voz,
+            caminho_saida=cached_file,
+            velocidade=velocidade,
+            retry_callback=on_retry,
+        )
+        self.reproduzir_audio(cached_file)
+        return cached_file

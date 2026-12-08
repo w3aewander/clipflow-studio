@@ -1,6 +1,6 @@
 # 🎬 ClipFlow Studio
 
-[![Versão](https://img.shields.io/badge/versão-1.2.0-blue.svg)](version.py)
+[![Versão](https://img.shields.io/badge/versão-1.2.1-blue.svg)](version.py)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Licença](https://img.shields.io/badge/licença-Proprietária%20%2F%20Open--Source-green.svg)](LICENSE)
 [![Interface](https://img.shields.io/badge/GUI-TCL%2FTK%20%28Tkinter%29-orange.svg)](app.py)
@@ -205,6 +205,8 @@ ffmpeg -y -i video_mudo.mp4 -i narracao.mp3 -stream_loop -1 -i musica.mp3 \
 ## 7. Motor de Narração Neural (Edge-TTS)
 
 O `tts_manager.py` integra a biblioteca `edge-tts` que se comunica via WebSocket com os servidores neurais de texto para fala:
+- **Resiliência e Auto-Retry (v1.2.1):** Em caso de encerramento temporário de conexão do WebSocket (`close code 1000` / `ConnectionClosedBeforeAudio`), o motor aciona automaticamente até 4 tentativas com *backoff* exponencial e limpeza de buffer, evitando interrupções na interface.
+- **Cache Local de Prévias:** As amostras de voz geradas para teste são cacheadas via hash MD5 em disco, eliminando chamadas repetidas à rede e garantindo reprodução imediata (0ms).
 - **Vozes em Destaque:**
   - `pt-BR-AntonioNeural` (Masculino, natural, tom comercial e dinâmico)
   - `pt-BR-FranciscaNeural` (Feminino, suave, tom institucional)
@@ -301,7 +303,7 @@ python3 gerar_video.py --help
 
 - **Engenheiro e Arquiteto de Software:** Wanderlei Silva do Carmo
 - **E-mail de Contato:** [contato@tecnologiaws.com.br](mailto:contato@tecnologiaws.com.br)
-- **Versão:** `1.2.0`
+- **Versão:** `1.2.1`
 - **Repositório Oficial:** [github.com/w3aewander/clipflow-studio](https://github.com/w3aewander/clipflow-studio)
 
 ---
